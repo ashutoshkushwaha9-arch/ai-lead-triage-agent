@@ -1,0 +1,588 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Work With Me",
+        "formDescription": "Tell me what you'd like to automate. I'll reply within 24 hours.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Company",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Message"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1cd74c34-c640-48b8-8b3e-c98c2a863466",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d228519a-e791-4ef4-8b5b-1ba8bd3d0038"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "434df0c7-88d8-4377-ba39-43845f1d1526",
+              "name": "Name",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "aa013b7d-a79d-4391-82b9-5758d6bc0310",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "9f4cd9d8-c9d6-460e-9625-b6a69d4d9e93",
+              "name": "Company",
+              "value": "={{ $json.Company }}",
+              "type": "string"
+            },
+            {
+              "id": "83925241-f9ed-4a36-9bbc-47652cc4cf98",
+              "name": "Message",
+              "value": "={{ $json.Message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c7471191-de06-4c72-aaf4-784ffe81e390",
+      "name": "Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "id": "e6bce728-4319-4589-9166-5b4bcf451210",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        208
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "VWM4IwPchWgJitUr",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Hot lead\",\n  \"priority\": \"High\",\n  \"summary\": \"Bakery chain wants order intake automated; $1,500 budget, start next week.\",\n  \"suggested_reply\": \"Thanks Priya! Automating orders across your 6 outlets is a great fit. Could we do a quick 15-minute call this week?\"\n}"
+      },
+      "id": "cc71b16a-560a-4d33-96ff-0b1334272988",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e9b9c14f-acb5-4636-9840-db0c3279c90e",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1orSS5_blfbDVGGZ_8lrA2Q4t3dVhqLqgTV-BL2B9BME",
+          "mode": "list",
+          "cachedResultName": "AI Lead Triage",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1orSS5_blfbDVGGZ_8lrA2Q4t3dVhqLqgTV-BL2B9BME/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 846665656,
+          "mode": "list",
+          "cachedResultName": "Sample Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1orSS5_blfbDVGGZ_8lrA2Q4t3dVhqLqgTV-BL2B9BME/edit#gid=846665656"
+        },
+        "options": {}
+      },
+      "id": "b5b9153d-042b-4410-996d-27d9dfb733e4",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        -224
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZGGw1nZ6vN7GKzx5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c0f1cc97-64e9-46dc-8533-3ab8362627bd",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 12
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1696,
+        -96
+      ],
+      "id": "3cb083b5-1122-4819-a22c-9a99794bce5e",
+      "name": "Wait",
+      "webhookId": "b43fad9b-44a8-440c-94d6-bfa59d039e00"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Name:{{ $json.Name }}\nCompany:{{ $json.Company }}\nEmail:{{ $json.Email }}\nMessage:{{ $json.Message }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a lead triage assistant for an AI automation consultancy. We build AI agents, chatbots, workflow automations and data dashboards.\n\nRead the enquiry and classify it using these rules.\n\nCATEGORY (use exactly one of these values):\n- Hot lead: a clear need we can deliver AND they state a budget amount or a deadline/start date. Asking us for a quote or timeline does not count.\n- Warm lead: a clear need we can deliver, but no budget or deadline stated.\n- Cold lead: just exploring, no clear need or budget.\n- Support: an existing customer reporting a problem with work already delivered.\n- Partnership: an agency, reseller or collaboration proposal.\n- Spam: promotions, SEO offers or anything irrelevant.\n- Other: job or internship requests and anything else.\nIf a message reports something broken AND asks for new work, choose Support.\n\nPRIORITY (use exactly one of these values):\n- High: every Hot lead, and urgent Support (something is broken or customers are affected).\n- Medium: Warm leads, Partnership, and non-urgent Support.\n- Low: Cold leads, Spam and Other.\n\nSUMMARY: one sentence, maximum 20 words, saying what they want. Include any budget or deadline they mentioned.\n\nSUGGESTED_REPLY: a friendly 2-3 sentence first reply that uses their first name and suggests a next step, such as a short call. Never promise prices or delivery dates. Leave it empty for Spam.\n\nReturn only the four fields: category, priority, summary, suggested_reply."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "0c4b4fc1-942e-4c1a-9cdb-30302a40ec34",
+      "name": "Classify Lead (AI)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1orSS5_blfbDVGGZ_8lrA2Q4t3dVhqLqgTV-BL2B9BME",
+          "mode": "list",
+          "cachedResultName": "AI Lead Triage",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1orSS5_blfbDVGGZ_8lrA2Q4t3dVhqLqgTV-BL2B9BME/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1orSS5_blfbDVGGZ_8lrA2Q4t3dVhqLqgTV-BL2B9BME/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "Name": "={{ $('Lead').item.json.Name }}",
+            "Email": "={{ $('Lead').item.json.Email }}",
+            "Company": "={{ $('Lead').item.json.Company }}",
+            "Message": "={{ $('Lead').item.json.Message }}",
+            "Category": "={{ $json.output.category }}",
+            "Priority": "={{ $json.output.priority }}",
+            "Summary": "={{ $json.output.summary }}",
+            "Suggested Reply": "={{ $json.output.suggested_reply }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Suggested Reply",
+              "displayName": "Suggested Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b051a4b8-0b0f-4141-a5bb-a43e18bf0b0b",
+      "name": "Save to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZGGw1nZ6vN7GKzx5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "17fc1204-d563-4198-9ef0-ffdb04e79e33",
+              "leftValue": "={{ $('Classify Lead (AI)').item.json.output.priority }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "82509cef-3d51-4851-837f-ba89eee7c0c6",
+      "name": "HIgh Priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1248,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D08CLC45R",
+          "mode": "list",
+          "cachedResultName": "new-leads-testing"
+        },
+        "text": "=:rotating_light: *New high-priority lead* \n*Name:* {{ $('Lead').item.json.Name }} \n*Company:* {{ $('Lead').item.json.Company }}\n*Email:* {{ $('Lead').item.json.Email }} \n*Category:* {{ $('Classify Lead (AI)').item.json.output.category }} \n*Summary:* {{ $('Classify Lead (AI)').item.json.output.summary }} \n*Suggested reply:* {{ $('Classify Lead (AI)').item.json.output.suggested_reply }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "3b11bd78-2f57-48b6-9517-5137bb6ccd0a",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1472,
+        -96
+      ],
+      "webhookId": "7a132d5b-9993-4106-8c7b-b1ed9a48d841",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "s1wqzMQtWD0nE5UD",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "AI Lead Triage Agent: lead → AI classification → Google Sheets → Slack alert",
+        "height": 96
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -352
+      ],
+      "id": "4b286dd3-1f3e-483c-95a6-053259b5f780",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify Lead (AI)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classify Lead (AI)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Classify Lead (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Lead (AI)": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "HIgh Priority?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HIgh Priority?": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Alert": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ff569eed-bb2e-437c-be0f-72ecd5c3850a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b8cd2b19fd06135e33d286bce7f1f7f35194d3643744fd5de153e3b430cb399e"
+  },
+  "nodeGroups": [],
+  "id": "pZ8DwAgq08hHQTKF",
+  "tags": []
+}
